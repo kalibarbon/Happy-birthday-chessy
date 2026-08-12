@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZTE-EXPLOIT-FRAMEWORK // v2.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --term-color: #0f0;
+            --term-glow: 0 0 10px rgba(0, 255, 0, 0.5);
+            --bg-color: #050505;
+            --error-color: #f00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--term-color);
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-size: 16px;
+        }
+
+        /* CRT Scanline Effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        /* Screen Flicker */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: rgba(18, 16, 16, 0.1);
+            opacity: 0;
+            z-index: 50;
+            pointer-events: none;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.02; }
+            50% { opacity: 0.05; }
+            100% { opacity: 0.02; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            text-shadow: var(--term-glow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        #boot-sequence, #exploit-interface, #payload-output {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .line { 
+            margin-bottom: 5px; 
+            word-wrap: break-word; 
+        }
+        
+        .system { color: #888; }
+        .highlight { color: #fff; }
+        .error { color: var(--error-color); text-shadow: 0 0 10px rgba(255, 0, 0, 0.5); }
+
+        /* Forms & Inputs */
+        .input-group {
+            display: flex;
+            margin: 15px 0;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .prompt { 
+            margin-right: 10px; 
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], input[type="password"] {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--term-color);
+            color: var(--term-color);
+            font-family: inherit;
+            font-size: inherit;
+            text-shadow: inherit;
+            flex: 1;
+            min-width: 150px;
+            padding: 4px 5px;
+            outline: none;
+            border-radius: 0;
+            -webkit-appearance: none;
+        }
+
+        input:focus { border-bottom: 2px solid #fff; }
+
+        .ascii-art {
+            white-space: pre;
+            font-size: 10px;
+            line-height: 10px;
+            margin: 20px 0;
+            color: #0f0;
+            overflow-x: auto;
+            max-width: 100%;
+            padding-bottom: 10px;
+        }
+
+        .glitch {
+            animation: glitch-anim 0.2s linear infinite;
+        }
+
+        @keyframes glitch-anim {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 600px) {
+            body, html {
+                font-size: 14px;
+            }
+            .ascii-art {
+                font-size: 6px;
+                line-height: 6px;
+            }
+            .container {
+                padding: 10px;
+            }
+            .input-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            input[type="text"], input[type="password"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- PHASE 1: BOOT -->
+    <div id="boot-sequence">
+        <div id="boot-logs"></div>
+    </div>
+
+    <!-- PHASE 2: INTERFACE -->
+    <div id="exploit-interface">
+        <div class="ascii-art">
+  ______ ___________    ____  ___  ________  .____    ________  .________________
+  \____ \\__    ___/  _ \   \/  /  \_____  \ |    |   \_____  \ |   \__    ___/
+    /  \|  |    |     /  _\     /    /  ____/ |    |    /   |   \|   | |    |   
+   /   \    |    |     \  \      \   /       \ |    |___/    |    \   | |    |   
+  /______  /|____|      \__\___  /   \_______ \|_______ \_______  /___| |____|   
+         \/                    \/            \/        \/       \/               
+        </div>
+        <div class="line system">ZTE H108N Remote Code Execution Framework</div>
+        <div class="line system">Version 2.4.1 - Coded by undefined_actor</div>
+        <br>
+        <div class="line">[!] Target identified: 192.168.1.1 (ZTE Gateway)</div>
+        <div class="line">[!] Vulnerability: CVE-202X-XXXX (Default Credentials)</div>
+        <div class="line">[-] Requires valid administrative session to inject payload.</div>
+        <br>
+        <div id="login-form">
+            <div class="input-group">
+                <span class="prompt">TARGET_USER &gt;</span>
+                <input type="text" id="target-user" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" autofocus>
+            </div>
+            <div class="input-group">
+                <span class="prompt">TARGET_PASS &gt;</span>
+                <input type="password" id="target-pass" autocomplete="off">
+            </div>
+        </div>
+        <div id="auth-logs"></div>
+    </div>
+
+    <!-- PHASE 3: PAYLOAD -->
+    <div id="payload-output">
+        <div id="execution-logs"></div>
+        <div id="final-message" class="ascii-art highlight"></div>
+    </div>
+</div>
+
+<script>
+    const TARGET_USER = 'admin';
+    const TARGET_PASS = 'admin';
+
+    const dom = {
+        boot: document.getElementById('boot-sequence'),
+        bootLogs: document.getElementById('boot-logs'),
+        interface: document.getElementById('exploit-interface'),
+        authLogs: document.getElementById('auth-logs'),
+        userIn: document.getElementById('target-user'),
+        passIn: document.getElementById('target-pass'),
+        payloadOut: document.getElementById('payload-output'),
+        execLogs: document.getElementById('execution-logs'),
+        finalMsg: document.getElementById('final-message')
+    };
+
+    const bootLines = [
+        "BIOS Date 10/24/23 11:22:33 Ver 08.00.15",
+        "CPU: ARM Cortex-A9",
+        "Memory: 65536 MB OK",
+        "Booting from /dev/mmcblk0...",
+        "Loading kernel... OK",
+        "Mounting root filesystem... OK",
+        "Initializing network interfaces... OK",
+        "Starting stealth proxy daemon... OK",
+        "Establishing secure tunnel... OK",
+        "System ready."
+    ];
+
+    const exploitLogs = [
+        "[*] Authenticating with target...",
+        "[+] Authentication successful. Session token acquired.",
+        "[*] Preparing buffer overflow payload...",
+        "[*] Bypassing ASLR...",
+        "[*] Overwriting instruction pointer...",
+        "[+] Execution control hijacked.",
+        "[*] Uploading stage 2 payload...",
+        "[+] Payload deployed successfully.",
+        "[*] Decrypting core message..."
+    ];
+
+    const birthdayASCII = `
+  _   _                            
+ | | | | __ _ _ __  _ __ _   _     
+ | |_| |/ _` | '_ \\| '_ \\| | | |    
+ |  _  | (_| | |_) | |_) | |_| |    
+ |_| |_|\__,_| .__/| .__/ \\__, |    
+             |_|   |_|    |___/     
+  ____  _      _   _         _             
+ | __ )(_)_ __| |_| |__   __| | __ _ _   _ 
+ |  _ \\| | '__| __| '_ \\ / _` |/ _` | | | |
+ | |_) | | |  | |_| | | | (_| | (_| | |_| |
+ |____/|_|_|   \__|_| |_|\__,_|\__,_|\__, |
+                                     |___/ 
+      C H E S S Y !
+    `;
+
+    const charSet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+{}|:"<>?~`-=[]\',./';
+
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    function scrollToBottom() {
+        window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+
+    async function typeLine(element, text, speed = 20, className = 'line') {
+        const div = document.createElement('div');
+        div.className = className;
+        element.appendChild(div);
+        
+        for (let i = 0; i < text.length; i++) {
+            div.textContent += text.charAt(i);
+            scrollToBottom();
+            await sleep(speed);
+        }
+        return div;
+    }
+
+    async function runBootSequence() {
+        dom.boot.style.display = 'flex';
+        for (let line of bootLines) {
+            await typeLine(dom.bootLogs, line, 10, 'line system');
+            await sleep(Math.random() * 150 + 50);
+        }
+        await sleep(500);
+        dom.boot.style.display = 'none';
+        initInterface();
+    }
+
+    function initInterface() {
+        dom.interface.style.display = 'flex';
+        setTimeout(() => dom.userIn.focus(), 100);
+
+        dom.userIn.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') dom.passIn.focus();
+        });
+
+        dom.passIn.addEventListener('keypress', async (e) => {
+            if (e.key === 'Enter') {
+                const u = dom.userIn.value.trim();
+                const p = dom.passIn.value.trim();
+                
+                dom.userIn.blur();
+                dom.passIn.blur();
+                dom.userIn.disabled = true;
+                dom.passIn.disabled = true;
+                dom.authLogs.innerHTML = '';
+
+                if (u === TARGET_USER && p === TARGET_PASS) {
+                    await typeLine(dom.authLogs, "[+] VALID CREDENTIALS. Initiating exploit sequence...", 30, 'line highlight');
+                    await sleep(1000);
+                    dom.interface.style.display = 'none';
+                    runExploitSequence();
+                } else {
+                    await typeLine(dom.authLogs, "[-] ACCESS DENIED: Invalid credentials.", 30, 'line error glitch');
+                    await sleep(1500);
+                    dom.userIn.disabled = false;
+                    dom.passIn.disabled = false;
+                    dom.userIn.value = '';
+                    dom.passIn.value = '';
+                    dom.userIn.focus();
+                }
+            }
+        });
+    }
+
+    async function runExploitSequence() {
+        dom.payloadOut.style.display = 'flex';
+        
+        for (let log of exploitLogs) {
+            const className = log.startsWith('[+]') ? 'line highlight' : 'line system';
+            await typeLine(dom.execLogs, log, 15, className);
+            await sleep(Math.random() * 300 + 100);
+        }
+
+        await sleep(800);
+        runDecryptionEffect();
+    }
+
+    async function runDecryptionEffect() {
+        const targetText = birthdayASCII.split('\n');
+        dom.finalMsg.innerHTML = '';
+        
+        const lineElements = targetText.map(() => {
+            const div = document.createElement('div');
+            dom.finalMsg.appendChild(div);
+            return div;
+        });
+
+        let iterations = 0;
+        const maxIterations = 30;
+
+        const interval = setInterval(() => {
+            let allDone = true;
+            
+            lineElements.forEach((el, i) => {
+                const targetLine = targetText[i];
+                if (!targetLine) return;
+
+                let currentLine = '';
+                for (let j = 0; j < targetLine.length; j++) {
+                    if (targetLine[j] === ' ') {
+                        currentLine += ' ';
+                        continue;
+                    }
+                    
+                    if (iterations > maxIterations - (j % 5) - (Math.random() * 10)) {
+                        currentLine += targetLine[j];
+                    } else {
+                        currentLine += charSet[Math.floor(Math.random() * charSet.length)];
+                        allDone = false;
+                    }
+                }
+                el.innerHTML = currentLine.replace(/ /g, '&nbsp;');
+            });
+
+            scrollToBottom();
+
+            if (allDone && iterations >= maxIterations) {
+                clearInterval(interval);
+                dom.finalMsg.classList.add('glitch');
+                setTimeout(() => dom.finalMsg.classList.remove('glitch'), 500);
+            }
+            
+            iterations++;
+        }, 50);
+    }
+
+    window.onload = runBootSequence;
+    
+    document.addEventListener('click', () => {
+        if (dom.interface.style.display !== 'none' && !dom.userIn.disabled) {
+            if (document.activeElement !== dom.passIn) {
+                dom.userIn.focus();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
