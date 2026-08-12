@@ -20,6 +20,9 @@
             padding: 0;
         }
 
+        /* Responsive base font size: uses clamp for better scaling on phones and desktops */
+        html { font-size: clamp(16px, 2.5vw, 20px); }
+
         body, html {
             min-height: 100vh;
             background-color: var(--bg-color);
@@ -27,7 +30,7 @@
             font-family: 'Share Tech Mono', monospace;
             overflow-x: hidden;
             overflow-y: auto;
-            font-size: 16px;
+            font-size: 1rem; /* uses the html size above */
         }
 
         /* CRT Scanline Effect */
@@ -73,7 +76,7 @@
             display: flex;
             flex-direction: column;
             text-shadow: var(--term-glow);
-            max-width: 800px;
+            max-width: 920px;
             margin: 0 auto;
         }
 
@@ -84,7 +87,7 @@
         }
 
         .line { 
-            margin-bottom: 5px; 
+            margin-bottom: 0.3rem; 
             word-wrap: break-word; 
         }
         
@@ -95,7 +98,7 @@
         /* Forms & Inputs */
         .input-group {
             display: flex;
-            margin: 15px 0;
+            margin: 1rem 0;
             align-items: center;
             flex-wrap: wrap;
         }
@@ -103,6 +106,7 @@
         .prompt { 
             margin-right: 10px; 
             margin-bottom: 5px;
+            font-size: 1rem;
         }
 
         input[type="text"], input[type="password"] {
@@ -111,11 +115,11 @@
             border-bottom: 1px solid var(--term-color);
             color: var(--term-color);
             font-family: inherit;
-            font-size: inherit;
+            font-size: 1rem;
             text-shadow: inherit;
             flex: 1;
             min-width: 150px;
-            padding: 4px 5px;
+            padding: 6px 8px;
             outline: none;
             border-radius: 0;
             -webkit-appearance: none;
@@ -123,11 +127,12 @@
 
         input:focus { border-bottom: 2px solid #fff; }
 
+        /* ASCII art sizing: use responsive clamp to keep it readable on phones */
         .ascii-art {
             white-space: pre;
-            font-size: 10px;
-            line-height: 10px;
-            margin: 20px 0;
+            font-size: clamp(10px, 2vw, 14px);
+            line-height: clamp(12px, 2.2vw, 18px);
+            margin: 1.2rem 0;
             color: #0f0;
             overflow-x: auto;
             max-width: 100%;
@@ -149,15 +154,13 @@
 
         /* Mobile Optimization */
         @media (max-width: 600px) {
-            body, html {
-                font-size: 14px;
-            }
+            html { font-size: 18px; }
             .ascii-art {
-                font-size: 6px;
-                line-height: 6px;
+                font-size: 11px;
+                line-height: 13px;
             }
             .container {
-                padding: 10px;
+                padding: 12px;
             }
             .input-group {
                 flex-direction: column;
